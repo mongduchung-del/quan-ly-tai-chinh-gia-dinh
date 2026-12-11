@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tài Chính Gia Đình</title>
+
+  <!-- Icon & Chế độ mở toàn màn hình trên iPhone / Android -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tài Chính GĐ">
+  <meta name="theme-color" content="#F3F6FA">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #F3F6FA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Màn hình chờ nhẹ trong lúc tải Web App */
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #F3F6FA;
+      z-index: 10;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash img {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.25);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #CBD5E1;
+      border-top-color: #0D9488;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #F3F6FA;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="./icon.png?v=1" alt="Tài Chính Gia Đình">
+    <div class="spinner"></div>
+  </div>
+
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbxrPCafWx94o6EiPZZU9q6fDEi5KPQNrp64jm6rs85gAwiy0TMaTFZzOUzATNOuwOW_-w/exec"
+    allow="camera; microphone; clipboard-read; clipboard-write"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    const frame = document.getElementById('appFrame');
+    const splash = document.getElementById('splash');
+
+    frame.addEventListener('load', function () {
+      splash.classList.add('hide');
+      setTimeout(function () {
+        splash.style.display = 'none';
+      }, 400);
+    });
+  </script>
+</body>
+</html>
