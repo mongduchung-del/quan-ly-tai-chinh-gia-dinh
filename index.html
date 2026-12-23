@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tài Chính Gia Đình</title>
+
+  <!-- Icon cho Màn hình chính iPhone / Android (bỏ apple-mobile-web-app-capable để tương thích bàn phím bên thứ 3 như Laban Key trên iOS) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tài Chính GĐ">
+  <meta name="theme-color" content="#F3F6FA">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #F3F6FA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Màn hình chờ nhẹ trong lúc tải Web App */
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #F3F6FA;
+      z-index: 10;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash img {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.25);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #CBD5E1;
+      border-top-color: #0D9488;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #appFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #F3F6FA;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="./icon.png?v=1" alt="Tài Chính Gia Đình">
+    <div class="spinner"></div>
+  </div>
+
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbxrPCafWx94o6EiPZZU9q6fDEi5KPQNrp64jm6rs85gAwiy0TMaTFZzOUzATNOuwOW_-w/exec"
+    allow="camera; microphone; clipboard-read; clipboard-write"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    const frame = document.getElementById('appFrame');
+    const splash = document.getElementById('splash');
+    const AUTH_KEY = 'qltc_parent_auth_session_v1';
+    const USER_KEY = 'tcgd_last_username';
+
+    function sendStoredSession() {
+      try {
+        const lastU = localStorage.getItem(USER_KEY);
+        if (lastU && frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: 'RESTORE_LAST_USERNAME', username: lastU }, '*');
+        }
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw && frame && frame.contentWindow) {
+          const data = JSON.parse(raw);
+          frame.contentWindow.postMessage({ type: 'RESTORE_AUTH_SESSION', data: data }, '*');
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('message', function (e) {
+      const msg = e && e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if ((msg.type === 'SAVE_AUTH_SESSION' || msg.type === 'QLTC_SAVE_SESSION') && msg.data) {
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(msg.data)); } catch (err) {}
+      } else if (msg.type === 'CLEAR_AUTH_SESSION' || msg.type === 'QLTC_CLEAR_SESSION') {
+        try { localStorage.removeItem(AUTH_KEY); } catch (err) {}
+      } else if (msg.type === 'SAVE_LAST_USERNAME' && msg.username) {
+        try { localStorage.setItem(USER_KEY, String(msg.username).trim().toLowerCase()); } catch (err) {}
+      } else if (msg.type === 'CLEAR_LAST_USERNAME') {
+        try { localStorage.removeItem(USER_KEY); } catch (err) {}
+      } else if (msg.type === 'REQUEST_AUTH_SESSION' || msg.type === 'QLTC_REQUEST_SESSION') {
+        sendStoredSession();
+      }
+    });
+
+    frame.addEventListener('load', function () {
+      sendStoredSession();
+      splash.classList.add('hide');
+      setTimeout(function () {
+        splash.style.display = 'none';
+      }, 400);
+    });
+  </script>
+</body>
+</html>
